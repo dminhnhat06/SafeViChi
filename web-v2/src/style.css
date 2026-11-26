@@ -263,6 +263,11 @@ button.field-icon:hover { background: rgba(255, 255, 255, .12); }
 .feat-list p { margin: 0; font-size: .9rem; line-height: 1.55; color: var(--a-muted); }
 .scope-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(.35rem, 1vh, .55rem); }
 .scope-list li { display: grid; grid-template-columns: 6.2rem 1fr; gap: .8rem; align-items: baseline; padding: clamp(.55rem, 1.4vh, .8rem) .95rem; background: var(--a-sheet); border: 1px solid var(--a-rule); border-left: 3px solid var(--c); border-radius: 8px; }
+.scope-list li[data-label="at"] { --c: var(--at); }
+.scope-list li[data-label="xp"] { --c: var(--xp); }
+.scope-list li[data-label="qr"] { --c: var(--qr); }
+.scope-list li[data-label="dd"] { --c: var(--dd); }
+.scope-list li[data-label="ld"] { --c: var(--ld); }
 .scope-list b { display: inline-flex; align-items: center; gap: .45rem; font-size: .95rem; color: var(--c); }
 .scope-list b::before { content: ''; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); }
 .scope-list span { font-size: .88rem; line-height: 1.5; color: var(--a-muted); }
@@ -280,6 +285,13 @@ button.field-icon:hover { background: rgba(255, 255, 255, .12); }
 .arch-lines .base { fill: none; stroke: #c6bda7; stroke-width: 1.5; }
 .arch-lines .flow { fill: none; stroke: var(--a-green); stroke-width: 2.2; stroke-linecap: round; }
 .arch-lines .spark { fill: #4a8233; filter: drop-shadow(0 0 4px rgba(95, 154, 63, .9)); }
+.arch [data-n="in"] { grid-area: in; }
+.arch [data-n="bert"] { grid-area: bert; }
+.arch [data-n="cnn"] { grid-area: cnn; }
+.arch [data-n="fuse"] { grid-area: fuse; }
+.arch [data-n="cls"] { grid-area: cls; }
+.arch [data-n="bio"] { grid-area: bio; }
+.arch [data-n="out"] { grid-area: out; }
 .arch-node {
   position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center;
   min-height: clamp(6.4rem, 3rem + 8vh, 7.6rem); padding: .75rem .95rem; text-align: left;
@@ -319,6 +331,8 @@ button.field-icon:hover { background: rgba(255, 255, 255, .12); }
 .sb-bar { display: block; height: .6rem; }
 .sb-bar i { display: block; height: 100%; border-radius: 3px; background: #cfc8b6; }
 .sb-bar i.sb-new { background: var(--a-green); }
+.sb-bar i.sb-fp32 { width: 100%; }
+.sb-bar i.sb-int8 { width: 25.6%; }
 
 /* 05 Kết quả */
 .res-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; }

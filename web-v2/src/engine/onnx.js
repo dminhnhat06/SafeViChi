@@ -47,7 +47,8 @@ function joinUrl(base, rel) {
 
 async function tryFetchJson(url) {
   try {
-    const res = await fetch(url, { cache: 'no-cache' });
+    const isLocal = url.startsWith('/');
+    const res = await fetch(url, { cache: isLocal ? 'no-cache' : 'default' });
     if (!res.ok) return null;
     const text = await res.text();
     if (!text.trim().startsWith('{')) return null;
@@ -61,9 +62,18 @@ async function resolveModelSource() {
   const configured = normalizeBaseUrl(import.meta.env.VITE_MODEL_BASE_URL || '');
   if (configured) {
     const crf = await tryFetchJson(joinUrl(configured, CRF_FILE));
-    if (!crf) throw new Error(`Không tải được ${CRF_FILE} từ ${configured}.`);
-    const manifest = await tryFetchJson(joinUrl(configured, MANIFEST_FILE));
-    return { baseUrl: configured, isLocal: configured.startsWith('/'), crf, manifest };
+    if (crf && crf.arch === 'SafeVi-DualORC-CRF') {
+      const manifest = await tryFetchJson(joinUrl(configured, MANIFEST_FILE));
+      return { baseUrl: configured, isLocal: configured.startsWith('/'), crf, manifest };
+    }
+    // Dự phòng sang Hugging Face nếu nguồn tùy chỉnh (ví dụ R2) tạm thời không truy cập được
+    console.warn(`[SafeViChi] Không tải được ${CRF_FILE} từ ${configured}, chuyển sang dự phòng Hugging Face.`);
+    const fallbackCrf = await tryFetchJson(joinUrl(DEFAULT_REMOTE_BASE, CRF_FILE));
+    if (fallbackCrf && fallbackCrf.arch === 'SafeVi-DualORC-CRF') {
+      const manifest = await tryFetchJson(joinUrl(DEFAULT_REMOTE_BASE, MANIFEST_FILE));
+      return { baseUrl: DEFAULT_REMOTE_BASE, isLocal: false, crf: fallbackCrf, manifest };
+    }
+    throw new Error(`Không tải được ${CRF_FILE} từ ${configured}.`);
   }
 
   // Ưu tiên tệp cục bộ tại /model (không phải tải 334 MiB khi chạy trên máy đã có models/)
@@ -111,7 +121,7 @@ async function fetchBinaryWithProgress(url, { useCache, cacheKey, expectedBytes,
     }
   }
 
-  const res = await fetch(url, { cache: useCache ? 'no-cache' : 'no-store' });
+  const res = await fetch(url, { cache: useCache ? 'default' : 'no-store' });
   if (!res.ok) {
     throw new Error(`Tải thất bại (${res.status}) tại ${url}`);
   }
